@@ -1,5 +1,8 @@
 import { Color, Graphics } from 'cc';
-import { Dive, Entry, SURFACE, WIDTH } from './Dive';
+import { CATALOG, Dive, Entry, SURFACE, WIDTH } from './Dive';
+
+export const LOGBOOK_ROW_TOP = 151;
+export const LOGBOOK_ROW_HEIGHT = 49;
 
 const ink = '#102638';
 const paper = '#fff1cf';
@@ -15,6 +18,18 @@ const sprites: Record<Entry['id'] | 'skiff', string[]> = {
     clownfish: [
         '......iii.......', '.i..iaawiaiii...', '.aiiaawwaawwai..', '.aaaiawwaawwawi.',
         '.aiiaawwaawwaai.', '.i..iiawiaaaii..', '.......iiiii....',
+    ],
+    mackerel: [
+        '........ii........', '.i....iiaaiii.....', '.ai.iiaiaiaaaiii..',
+        '..iaiaaiaiaaawai..', '.ai.iawwwwwwaaii..', '.i...iiibbiiii....', '.........ii.......',
+    ],
+    bonito: [
+        '........i.........', '.i.....iaiii......', '.ai..iiaaaaaiii...',
+        '..iaiiaaaaaaawai..', '.aaiiaiaiaiaaaiii.', '.i...iabbwwaaiii..', '......iiiiiii.....',
+    ],
+    barracuda: [
+        '..........ii..........', '.i....iiiiaaiiiii.....', '.ai.iiababaabaaawiiii.',
+        '..iaiaabababaaabaaaii.', '.ai..iiiaawwwwwiiii...', '.i......iiiiiii.......',
     ],
     squid: [
         '......ii....', '....iaaai...', '...iaabaai..', '..iaabbaai..', '.iaaaaaaaai.',
@@ -147,7 +162,10 @@ export class PixelSea {
         if (book) {
             this.rect(0, 72, 360, 478, '#19374a');
             this.rect(16, 91, 6, 24, brass);
-            for (let i = 0; i < 5; i++) this.rect(16, 154 + i * 69, 328, 59, i % 2 ? '#264657' : '#234151');
+            for (let i = 0; i < CATALOG.length; i++) {
+                this.rect(16, LOGBOOK_ROW_TOP + i * LOGBOOK_ROW_HEIGHT, 328, LOGBOOK_ROW_HEIGHT - 5,
+                    i % 2 ? '#264657' : '#234151');
+            }
         }
     }
 }

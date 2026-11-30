@@ -3,13 +3,17 @@ export const WIDTH = 360;
 export const SURFACE = 166;
 export const METRE = 4;
 const ROW_GAP = 76;
+const STANDARD_SWIM_SPEED = [24, 71] as const;
 
 export const CATALOG = [
-    { id: 'sardine', name: '青鳞沙丁鱼', min: 0, base: 8, color: '#68c7ad', kind: '生物' },
-    { id: 'clownfish', name: '珊瑚小丑鱼', min: 18, base: 14, color: '#ff955c', kind: '生物' },
-    { id: 'pearl', name: '月光珍珠', min: 38, base: 32, color: '#f4dacf', kind: '宝物' },
-    { id: 'squid', name: '紫灯乌贼', min: 80, base: 48, color: '#cd98d6', kind: '生物' },
-    { id: 'chest', name: '沉船金匣', min: 140, base: 95, color: '#e6ad50', kind: '宝物' },
+    { id: 'sardine', name: '青鳞沙丁鱼', min: 0, base: 8, color: '#68c7ad', kind: '生物', speed: STANDARD_SWIM_SPEED },
+    { id: 'clownfish', name: '珊瑚小丑鱼', min: 18, base: 14, color: '#ff955c', kind: '生物', speed: STANDARD_SWIM_SPEED },
+    { id: 'pearl', name: '月光珍珠', min: 38, base: 32, color: '#f4dacf', kind: '宝物', speed: [0, 0] },
+    { id: 'mackerel', name: '银背鲭鱼', min: 45, max: 105, base: 36, color: '#a3d9cd', kind: '生物', speed: [105, 140] },
+    { id: 'bonito', name: '蓝鳍鲣鱼', min: 60, max: 120, base: 45, color: '#589de8', kind: '生物', speed: [135, 170] },
+    { id: 'barracuda', name: '金梭鱼', min: 75, max: 135, base: 54, color: '#eac25f', kind: '生物', speed: [165, 200] },
+    { id: 'squid', name: '紫灯乌贼', min: 80, base: 48, color: '#cd98d6', kind: '生物', speed: STANDARD_SWIM_SPEED },
+    { id: 'chest', name: '沉船金匣', min: 140, base: 95, color: '#e6ad50', kind: '宝物', speed: [0, 0] },
 ] as const;
 
 export type Entry = typeof CATALOG[number];
@@ -54,9 +58,11 @@ export class Dive {
 
     targetAt(row: number): Target {
         const depth = 62 + row * ROW_GAP + noise(this.seed, row, 0) * 18;
-        const eligible = CATALOG.filter(e => e.min * METRE <= depth);
+        const metres = depth / METRE;
+        const eligible = CATALOG.filter(entry => entry.min <= metres && (!('max' in entry) || metres <= entry.max));
         const entry = eligible[Math.floor(noise(this.seed, row, 1) * eligible.length)];
-        const speed = entry.kind === '生物' ? 24 + noise(this.seed, row, 2) * 47 : 0;
+        const [minSpeed, maxSpeed] = entry.speed;
+        const speed = minSpeed + noise(this.seed, row, 2) * (maxSpeed - minSpeed);
         const lane = WIDTH - 48;
         const pos = (noise(this.seed, row, 3) * lane * 2 + this.time * speed) % (lane * 2);
         return { entry, depth, x: 24 + (pos < lane ? pos : lane * 2 - pos), facing: pos < lane ? 1 : -1, row };

@@ -1,7 +1,7 @@
 import { _decorator, Color, Component, EventKeyboard, EventTouch, Graphics, input, Input,
     KeyCode, Label, Node, sys, UITransform, Vec3 } from 'cc';
 import { CATALOG, Dive, readLog, WIDTH } from './Dive';
-import { PixelSea } from './PixelSea';
+import { LOGBOOK_ROW_HEIGHT, LOGBOOK_ROW_TOP, PixelSea } from './PixelSea';
 
 const { ccclass } = _decorator;
 const SAVE_KEY = 'deepwater-hook.logbook.v1';
@@ -138,11 +138,12 @@ export class Harbor extends Component {
             this.label('log-subtitle', '捕获后解锁条目', 31, 132, 12, muted);
             CATALOG.forEach((entry, i) => {
                 const count = this.log.caught[entry.id] || 0;
-                const y = 183 + i * 69;
+                const y = LOGBOOK_ROW_TOP + i * LOGBOOK_ROW_HEIGHT + (LOGBOOK_ROW_HEIGHT - 5) / 2;
+                const range = 'max' in entry ? `${entry.min}–${entry.max} m` : `${entry.min} m 起`;
                 if (count) this.sea.specimen(entry, 47, y);
                 this.label('log-icon-' + i, count ? '' : '？', 47, y, 20, muted, true);
                 this.label('log-name-' + i, count ? entry.name : '尚未发现', 79, y - 8, 16);
-                this.label('log-range-' + i, entry.kind + '  ·  ' + entry.min + ' m 起', 80, y + 13, 11, muted);
+                this.label('log-range-' + i, `${entry.kind}  ·  ${range}`, 80, y + 11, 11, muted);
                 this.label('log-count-' + i, '× ' + count, 299, y, 15, gold, true);
             });
         } else {
